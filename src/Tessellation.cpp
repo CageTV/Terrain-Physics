@@ -18,7 +18,6 @@
 #include "TessellationResources.h"
 #include "TerrainBlendDiagnostics.h"
 #include "TerrainDepthCorrection.h"
-#include "TerrainCulling.h"
 #include "TerrainProcessingGuard.h"
 
 #include <algorithm>
@@ -660,20 +659,15 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 			const int prevWorldIdx = IndexOf(a_signature, "POSITION", 2);
 
 			const bool displace = wantDisplace && clipIdx >= 0;
-			const bool nearClip = a_mode == Mode::kLandscape && Settings::terrainBlendingCompatibility &&
-				clipIdx == 0 && a_signature.elements.size() == 1;
 
 			std::string out;
-			if (nearClip) {
-				out += "struct DepthOut\n{\n\tfloat4 f0 : SV_POSITION;\n\tfloat nearClip : SV_ClipDistance0;\n};\n\n";
-			}
 			out += std::format(
 				"[domain(\"tri\")]\n"
 				"{} main(PatchConstants pc, float3 bary : SV_DomainLocation,\n"
 				"        const OutputPatch<CP, 3> patch)\n"
 				"{{\n"
 				"\tCP o;\n",
-				nearClip ? "DepthOut" : "CP");
+				"CP");
 
 			for (size_t i = 0; i < a_signature.elements.size(); ++i) {
 				const auto& e = a_signature.elements[i];
@@ -723,16 +717,6 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 
 					out += EmitFieldDebug(a_signature);
 				}
-			}
-
-			if (nearClip) {
-				out += std::format(
-					"\n\tDepthOut result;\n"
-					"\tresult.f0 = o.f0;\n"
-					"\tresult.nearClip = TerrainNearClipDistance(o.f0, {}, CameraViewProj, CameraProj);\n"
-					"\treturn result;\n}}\n",
-					displace ? "basePos + float3(0.0f, 0.0f, rise)" : "ReconstructWorld(o.f0)");
-				return out;
 			}
 
 			out += "\treturn o;\n}\n";
@@ -931,7 +915,6 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 
 		SavedState g_saved{};
 		SavedResources g_bloodResources{};
-		TerrainCulling::Bracket g_culling;
 		bool       g_active{ false };
 
 		Mode g_activeMode{ Mode::kLandscape };
@@ -1033,12 +1016,6 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 
 		g_active = true;
 		if (a_mode == Mode::kAuthoredSnow) { Clipmap::BindMeshDomain(context); }
-		if (a_mode == Mode::kLandscape && Settings::terrainBlendingCompatibility && Settings::terrainBlendingCullBackfaces) {
-			g_culling.Begin(context);
-			ID3D11RasterizerState* state{}; context->RSGetState(&state);
-			context->RSSetState(state);
-			if (state) { state->Release(); }
-		}
 		if (a_mode == Mode::kLandscape) { TerrainBlendDiagnostics::Begin(context); }
 		return true;
 	}
@@ -1056,7 +1033,6 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 		auto* context = globals::d3d::context;
 
 		if (g_activeMode == Mode::kLandscape) { TerrainBlendDiagnostics::End(context); }
-		g_culling.End(context);
 		if (g_activeMode == Mode::kBloodDecal || g_activeMode == Mode::kAuthoredSnow) {
 			g_bloodResources.Restore(context);
 		} else if (g_activeMode == Mode::kLandscape) {
@@ -1080,13 +1056,7 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 
 	ID3D11RasterizerState* RasterizerFor(ID3D11DeviceContext* context, ID3D11RasterizerState* state)
 	{
-		if (context != globals::d3d::context || !g_active || !g_culling.Active()) { return state; }
-		auto* selected = g_culling.Select(globals::d3d::device, state);
-		if (selected != state) {
-			static bool reported{};
-			if (!reported) { reported = true; logger::info("Terrain culling test: no-cull terrain request changed to back-face culling"); }
-		}
-		return selected;
+		return state;
 	}
 
 	bool WantsDisplacement(Mode a_mode)
@@ -1136,7 +1106,6 @@ PatchConstants PatchConstantFn(InputPatch<CP,3> patch) {
 	void Reset()
 	{
 		if (g_active) { EndDraw(); }
-		g_culling.Reset();
 		TerrainBlendDiagnostics::Reset();
 		const std::scoped_lock lock(g_cacheLock);
 		ShaderCompiler::GetWorker().CancelQueued();

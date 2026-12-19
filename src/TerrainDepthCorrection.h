@@ -16,12 +16,5 @@ float3 CameraRelativeFromClip(float4 clipPosition, float4x4 viewProj)
     return (rhs.x * yd + rhs.y * cross(depthRow.xyz, viewProj[0].xyz) +
         rhs.z * cross(viewProj[0].xyz, viewProj[1].xyz)) / dot(viewProj[0].xyz, yd);
 }
-
-// An offset moves the near plane too; clip where the camera's own depth would be clipped.
-float TerrainNearClipDistance(float4 clipPosition, float3 cameraRelative, float4x4 viewProj, float4x4 projection)
-{
-    const float z = dot(viewProj[2], float4(cameraRelative, 1.0f));
-    return projection[2][2] * projection[3][2] < 0 ? clipPosition.w - z : z;
-}
 )hlsl";
 }

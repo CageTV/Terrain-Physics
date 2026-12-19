@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(TerrainPhysics VERSION 1.3.0 LANGUAGES CXX)
+project(TerrainPhysics VERSION 1.3.1 LANGUAGES CXX)
 
 option(ENABLE_SKYRIM_SE "Build Skyrim SE support" ON)
 option(ENABLE_SKYRIM_AE "Build Skyrim AE support" ON)

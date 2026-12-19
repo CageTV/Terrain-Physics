@@ -234,10 +234,8 @@ int main(int a_argc, char** a_argv)
 	std::printf("\nDefault configuration (clipmap, normals, surface material)\n");
 	Generate("colour", ColourSignature(), outDir);
 	Generate("depth_prepass", DepthPrepassSignature(), outDir);
-	Settings::terrainBlendingCompatibility = true;
 	Generate("tb_depth_correction", DepthPrepassSignature(), outDir);
 	Generate("tb_colour_correction", ColourSignature(), outDir);
-	Settings::terrainBlendingCompatibility = false;
 	Generate("shadow_map", ShadowMapSignature(), outDir);
 
 	std::printf("\nSnow raise (all three passes must build the same displacement)\n");
@@ -322,7 +320,6 @@ int main(int a_argc, char** a_argv)
 	Settings::snowRaiseHeight = 35.0f;
 	Settings::shelterMeshCap = true;
 	Settings::enableTessellationBounds = true;
-	Settings::terrainBlendingCompatibility = true;
 	Generate("authored_colour", ColourSignature(), outDir, Tessellation::Mode::kAuthoredSnow);
 	Generate("authored_depth", DepthPrepassSignature(), outDir, Tessellation::Mode::kAuthoredSnow);
 	const auto authoredSource = Tessellation::EmitPrologue(true, Tessellation::Mode::kAuthoredSnow);

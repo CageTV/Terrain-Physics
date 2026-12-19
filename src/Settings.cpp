@@ -144,10 +144,6 @@ namespace Settings
 			logGeneratedShaders = AsBool(value);
 		} else if (key == "LogTerrainBlendDraws") {
 			logTerrainBlendDraws = AsBool(value);
-		} else if (key == "TerrainBlendingCompatibility") {
-			terrainBlendingCompatibility = AsBool(value);
-		} else if (key == "TerrainBlendingCullBackfaces") {
-			terrainBlendingCullBackfaces = AsBool(value);
 		} else if (key == "EnableDepthPass") {
 			enableDepthPass = AsBool(value);
 		} else if (key == "TessellationMaxFactor") {

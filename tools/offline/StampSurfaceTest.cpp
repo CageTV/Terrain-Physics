@@ -33,7 +33,6 @@
 #include "RoadSnowMask.h"
 #include "ActorStampRange.h"
 #include "ActorSnowHeightMath.h"
-#include "TerrainCulling.h"
 #include "TerrainActivityPolicy.h"
 #include <limits>
 #include <fstream>
@@ -159,46 +158,6 @@ public:
 		SetFloorMaps(1.0f, 1.0f);
 		Clear();
 	}
-	void CheckTerrainCulling()
-	{
-		TerrainCulling::Bracket bracket;
-		D3D11_RASTERIZER_DESC desc{};
-		desc.FillMode = D3D11_FILL_WIREFRAME; desc.CullMode = D3D11_CULL_NONE;
-		desc.FrontCounterClockwise = TRUE; desc.DepthBias = -9;
-		desc.DepthBiasClamp = 0.5f; desc.SlopeScaledDepthBias = -1.2f;
-		desc.DepthClipEnable = TRUE; desc.ScissorEnable = TRUE;
-		desc.MultisampleEnable = TRUE;
-		ComPtr<ID3D11RasterizerState> none, front;
-		Check(device->CreateRasterizerState(&desc, &none), "Create no-cull test state");
-		Require(bracket.Select(device.Get(), none.Get()) == none.Get(), "Inactive bracket preserves non-terrain state");
-		context->RSSetState(nullptr);
-		bracket.Begin(context.Get());
-		auto* selected = bracket.Select(device.Get(), none.Get());
-		Require(selected && selected != none.Get(), "No-cull terrain gets replacement");
-		D3D11_RASTERIZER_DESC actual{}; selected->GetDesc(&actual);
-		Require(actual.CullMode == D3D11_CULL_BACK && actual.FrontCounterClockwise == desc.FrontCounterClockwise &&
-			actual.FillMode == desc.FillMode && actual.DepthBias == desc.DepthBias && actual.DepthBiasClamp == desc.DepthBiasClamp &&
-			actual.SlopeScaledDepthBias == desc.SlopeScaledDepthBias && actual.DepthClipEnable == desc.DepthClipEnable &&
-			actual.ScissorEnable == desc.ScissorEnable && actual.MultisampleEnable == desc.MultisampleEnable &&
-			actual.AntialiasedLineEnable == desc.AntialiasedLineEnable, "Only cull mode changes");
-		Require(bracket.Select(device.Get(), none.Get()) == selected, "Equivalent request reuses replacement");
-		context->RSSetState(selected);
-		bracket.End(context.Get());
-		ComPtr<ID3D11RasterizerState> restored; context->RSGetState(&restored);
-		Require(restored.Get() == none.Get(), "Restore latest renderer request, not initial null");
-		desc.CullMode = D3D11_CULL_FRONT;
-		Check(device->CreateRasterizerState(&desc, &front), "Create front-cull test state");
-		bracket.Begin(context.Get());
-		Require(bracket.Select(device.Get(), front.Get()) == front.Get(), "Intentional front-face culling preserved");
-		context->RSSetState(bracket.Select(device.Get(), nullptr));
-		bracket.End(context.Get());
-		restored.Reset(); context->RSGetState(&restored);
-		Require(!restored, "Restore late null/default request exactly");
-		Require(bracket.Select(device.Get(), none.Get()) == none.Get(), "Subsequent object draw remains unmodified");
-		bracket.Reset();
-		std::puts("PASS terrain culling scope, descriptor preservation, cache and latest-state restoration");
-	}
-
 	void CheckTessellationResources()
 	{
 		ComPtr<ID3D11ShaderResourceView> view;
@@ -1313,7 +1272,6 @@ int main(int argc, char** argv)
 		std::puts("PASS optional actor range: disabled defaults, coverage limits, distant snow dent and coarse-to-fine approach");
 		CheckDecayPrecision(field);
 		field.CheckTessellationResources();
-		field.CheckTerrainCulling();
 		field.CheckBlanketBudget();
 		field.CheckFlatPatches();
 		CheckMagicPatterns(field);

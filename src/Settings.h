@@ -16,8 +16,6 @@ namespace Settings
 
 	inline bool logTerrainBlendDraws{ false };
 
-	inline bool terrainBlendingCompatibility{ true };
-	inline bool terrainBlendingCullBackfaces{ true };
 
 	inline bool enableDepthPass{ true };
 
