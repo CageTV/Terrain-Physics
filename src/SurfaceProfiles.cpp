@@ -22,7 +22,7 @@ namespace Surfaces
 	namespace
 	{
 
-		constexpr auto kRoot = "Data/SKSE/Plugins/NMN_DeformableTerrain";
+		constexpr auto kRoot = "Data/SKSE/Plugins/TerrainPhysics";
 		constexpr auto kPatches = "Patches";
 		constexpr auto kFile = "Surfaces.ini";
 		constexpr auto kCityFile = "CitySnow.ini";

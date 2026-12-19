@@ -78,8 +78,8 @@ namespace
 
 SKSEPluginInfo(
 	.Version = REL::Version{ 1, 3, 0, 0 },
-	.Name = "NMN_DeformableTerrain"sv,
-	.Author = "maglarnet"sv,
+	.Name = "TerrainPhysics"sv,
+	.Author = "Julio005 (based on work by maglarnet)"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)

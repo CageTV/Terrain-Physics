@@ -19,7 +19,7 @@ namespace Settings
 {
 	namespace
 	{
-		constexpr auto kPath = "Data/SKSE/Plugins/NMN_DeformableTerrain.ini";
+		constexpr auto kPath = "Data/SKSE/Plugins/TerrainPhysics.ini";
 
 		std::filesystem::file_time_type g_lastWrite{};
 		float                           g_pollTimer{ 0.0f };

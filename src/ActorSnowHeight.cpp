@@ -113,7 +113,7 @@ namespace ActorSnowHeight {
             if (actor->GetGraphVariableFloat(Variable(), readBack)) {
                 logger::info("Actor snow data: NMN_SnowHeight is in the actor's graph and being written");
             } else {
-                logger::info("Actor snow data: NMN_SnowHeight is not in the actor's graph, so nothing can read it; is NMN_DeformableTerrain_BDI.json in SKSE/Plugins/BehaviorDataInjector?");
+                logger::info("Actor snow data: NMN_SnowHeight is not in the actor's graph, so nothing can read it; is TerrainPhysics_BDI.json in SKSE/Plugins/BehaviorDataInjector?");
             }
         }
     }

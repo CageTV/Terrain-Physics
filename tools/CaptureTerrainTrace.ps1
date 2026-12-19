@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('Start', 'Stop')][string]$Action,
     [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,
-    [string]$DllPath = 'E:\Games\Skyrim_MO2 mods\Mods\NMN_DeformableTerrainReleaseV6\SKSE\Plugins\NMN_DeformableTerrain.dll'
+    [string]$DllPath = 'E:\Games\Skyrim_MO2 mods\Mods\TerrainPhysicsReleaseV6\SKSE\Plugins\TerrainPhysics.dll'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ if ($Action -eq 'Start') {
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     $manifest | Add-Member -NotePropertyName stopped -NotePropertyValue (Get-Date).ToString('o')
     $manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath -Encoding UTF8
-    $logPath = 'D:\Libraries\Documents\My Games\Skyrim Special Edition\SKSE\NMN_DeformableTerrain.log'
+    $logPath = 'D:\Libraries\Documents\My Games\Skyrim Special Edition\SKSE\TerrainPhysics.log'
     if (Test-Path -LiteralPath $logPath) { Copy-Item -LiteralPath $logPath -Destination (Join-Path $traceFolder "$Label.log") }
     Write-Host "Saved $tracePath"
 }

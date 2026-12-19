@@ -1,10 +1,12 @@
-# Dynamic_Terrain_Deformation_Skse
+# Terrain Physics
 
 Ground in Skyrim that actually takes a mark. Footprints, trenches through deep snow, wheel ruts, and blast craters are pressed into the landscape itself — real displaced geometry, not decals — and recover over time.
 
 A standalone SKSE plugin for Skyrim SE/AE, with or without ENB.
 
 Copyright (c) 2026 NearMidnightNow (NMN).
+
+Terrain Physics is a renamed derivative of Dynamic_Terrain_Deformation_Skse by NearMidnightNow (maglarnet), distributed under the same licence.
 
 Licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. See [LICENSE](LICENSE).
 
@@ -16,7 +18,7 @@ Includes code adapted from Community Shaders. See [NOTICE](NOTICE) for credits a
 
 `NMN_SnowHeight` is a float behaviour graph variable: how far the snow surface is above an actor's root (feet), in Skyrim units. Flat snow reads about 35 at default settings and slopes can reach about 45. Players can change the snow height, so use thresholds rather than exact values.
 
-It needs Behavior Data Injector. The plugin ships the JSON that declares the variable (`SKSE/Plugins/BehaviorDataInjector/NMN_DeformableTerrain_BDI.json`), so you don't need your own. Without Behavior Data Injector the variable doesn't exist, so nothing can read it.
+It needs Behavior Data Injector. The plugin ships the JSON that declares the variable (`SKSE/Plugins/BehaviorDataInjector/TerrainPhysics_BDI.json`), so you don't need your own. Without Behavior Data Injector the variable doesn't exist, so nothing can read it.
 
 Reading it:
 
@@ -41,7 +43,7 @@ It reads 0 when:
 - the actor is out of range: it covers the nearest 128 actors within 576 units, or up to 2304 with `EnableExtendedActorRange`;
 - the snow raise or `EnableSnowHeightVariable` is off.
 
-Footprints and trails don't change it: it reads the untouched snow surface. The plugin overwrites it every frame, so treat it as read-only. To check values in game, set `EnableLogging = 1` and `LogSnowHeight = 1` in `NMN_DeformableTerrain.ini`: the log gets a line a second with the player's value and the reason for it.
+Footprints and trails don't change it: it reads the untouched snow surface. The plugin overwrites it every frame, so treat it as read-only. To check values in game, set `EnableLogging = 1` and `LogSnowHeight = 1` in `TerrainPhysics.ini`: the log gets a line a second with the player's value and the reason for it.
 
 Tested in game, including an Open Animation Replacer condition.
 
@@ -64,8 +66,8 @@ git clone https://github.com/microsoft/vcpkg.git C:\dev\vcpkg
 Then clone and build the plugin from PowerShell:
 
 ```powershell
-git clone --recurse-submodules https://github.com/maglarnet/Dynamic_Terrain_Deformation_Skse.git
-cd Dynamic_Terrain_Deformation_Skse
+git clone --recurse-submodules https://github.com/CageTV/Terrain-Physics.git
+cd Terrain-Physics
 $env:VCPKG_ROOT = "C:\dev\vcpkg"
 .\build.cmd
 ```
@@ -74,6 +76,6 @@ Adjust `VCPKG_ROOT` if your installation is elsewhere. The script locates Visual
 
 If you cloned without submodules, run `git submodule update --init --recursive` before building.
 
-The built plugin is `build/release/NMN_DeformableTerrain.dll`. The existing DLL, INI, and texture names are intentionally retained. Runtime settings and textures are in `dist/`.
+The built plugin is `build/release/TerrainPhysics.dll`. Runtime settings and textures are in `dist/`.
 
 Building does not install the mod by default. If `SKYRIM_FOLDER` or CMake's `OUTPUT_FOLDER` is configured, CMake can copy the DLL to that location.
