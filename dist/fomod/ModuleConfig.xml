@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+	<moduleName>Terrain Physics 1.4.0</moduleName>
+	<requiredInstallFiles>
+		<folder source="SKSE" destination="SKSE" priority="0" />
+		<file source="LICENSE" destination="SKSE\Plugins\TerrainPhysics\LICENSE" priority="0" />
+		<file source="NOTICE" destination="SKSE\Plugins\TerrainPhysics\NOTICE" priority="0" />
+	</requiredInstallFiles>
+	<installSteps order="Explicit">
+		<installStep name="Before you install">
+			<optionalFileGroups order="Explicit">
+				<group name="Please read" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="I understand: independent project">
+							<description>Terrain Physics is not affiliated with or endorsed by the Community Shaders team or the authors of any distribution. You may see a warning about it in the Community Shaders or distribution menus. Please do not ask those teams for support with it.
+
+It is made to run alongside Community Shaders and most distributions of it, and also works with ENB or without either.
+
+A big thank you to all the authors and contributors of Community Shaders and of its distributions.</description>
+							<conditionFlags><flag name="notice">read</flag></conditionFlags>
+							<typeDescriptor><type name="Recommended" /></typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+		<installStep name="In-game controls">
+			<optionalFileGroups order="Explicit">
+				<group name="Which shader do you use? (the same files are installed either way)" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="Community Shaders, Open Shaders, Bottled Shaders, another distribution, or ENB">
+							<description>Change settings in game on the Terrain Physics page of SKSE Menu Framework. Install SKSE Menu Framework to get that page. Without it, edit SKSE\Plugins\TerrainPhysics.ini.</description>
+							<conditionFlags><flag name="shader">other</flag></conditionFlags>
+							<typeDescriptor><type name="Recommended" /></typeDescriptor>
+						</plugin>
+						<plugin name="Nymphs Shader">
+							<description>Nymphs Shader has its own Terrain Physics page in the shader menu. The SKSE Menu Framework page also appears if that framework is installed; both edit the same file.</description>
+							<conditionFlags><flag name="shader">nymphs</flag></conditionFlags>
+							<typeDescriptor><type name="Optional" /></typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+	</installSteps>
+</config>

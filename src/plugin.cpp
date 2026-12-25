@@ -7,6 +7,7 @@
 #include "Globals.h"
 #include "Hooks.h"
 #include "MagicImpacts.h"
+#include "Menu.h"
 #include "Settings.h"
 #include "ShaderRegistry.h"
 #include "SnowCoverage.h"
@@ -73,11 +74,12 @@ namespace
 
 		Hooks::Install();
 		MagicImpacts::Install();
+		Menu::Register();
 	}
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 3, 0, 0 },
+	.Version = REL::Version{ 1, 4, 0, 0 },
 	.Name = "TerrainPhysics"sv,
 	.Author = "Julio005 (based on work by maglarnet)"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)

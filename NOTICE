@@ -79,3 +79,5 @@ Upstream: https://github.com/alandtse/CommonLibSSE-NG
 Copyright notices for Ryan-rsm-McKenzie and other upstream contributors are
 retained in the dependency. Its GNU GPL v3 text, upstream exceptions, original
 MIT notice and hde64 notice are reproduced in dist/licenses/CommonLibSSE-NG/.
+
+SKSEMenuFramework.h (include/) is the client header of SKSE Menu Framework by Thiago099.

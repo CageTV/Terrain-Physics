@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(TerrainPhysics VERSION 1.3.1 LANGUAGES CXX)
+project(TerrainPhysics VERSION 1.4.0 LANGUAGES CXX)
 
 option(ENABLE_SKYRIM_SE "Build Skyrim SE support" ON)
 option(ENABLE_SKYRIM_AE "Build Skyrim AE support" ON)
@@ -24,6 +24,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/HeatSources.cpp
     src/MagicImpacts.cpp
     src/Hooks.cpp
+    src/Menu.cpp
     src/ObjectStamps.cpp
     src/Profiler.cpp
     src/ShaderReflection.cpp

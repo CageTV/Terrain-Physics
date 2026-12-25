@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fomod>
+	<Name>Terrain Physics</Name>
+	<Author>Julio005 (based on work by NearMidnightNow)</Author>
+	<Version>1.4.0</Version>
+	<Website>https://github.com/CageTV/Terrain-Physics</Website>
+	<Description>Deformable snow, footprints and trails for Skyrim SE/AE.</Description>
+</fomod>

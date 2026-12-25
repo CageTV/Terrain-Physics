@@ -1,18 +1,30 @@
 # Terrain Physics
 
-Ground in Skyrim that actually takes a mark. Footprints, trenches through deep snow, wheel ruts, and blast craters are pressed into the landscape itself — real displaced geometry, not decals — and recover over time.
+Ground in Skyrim that takes a mark. Footprints, trenches through deep snow, wheel ruts and blast craters are pressed into the landscape itself (real displaced geometry, not decals) and recover over time.
 
-A standalone SKSE plugin for Skyrim SE/AE, with or without ENB.
+Terrain Physics is a standalone SKSE plugin for Skyrim SE/AE. It is made to run alongside Community Shaders and most distributions of it, and it also works with ENB or without either.
+
+It is an independent project. It is **not affiliated with or endorsed by the Community Shaders team** or the authors of any distribution. If the Community Shaders team would like to incorporate it into their project, please go ahead.
+
+## Thank you
+
+A big thank you to all the authors and contributors of Community Shaders and of its distributions.
+
+## Credits and licence
 
 Copyright (c) 2026 NearMidnightNow (NMN).
 
-Terrain Physics is a renamed derivative of Dynamic_Terrain_Deformation_Skse by NearMidnightNow (maglarnet), distributed under the same licence.
+Terrain Physics is a renamed derivative of Dynamic_Terrain_Deformation_Skse by NearMidnightNow (maglarnet), distributed under the same licence. It is a heavily reduced standalone SKSE port of NMN's own Community Shaders features: cs-footprints, cs-snowblanket, cs-snowcollision and cs-snowbuildup. It includes code adapted from Community Shaders; see [NOTICE](NOTICE) for credits and third-party licences.
 
 Licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. See [LICENSE](LICENSE).
 
-This is a heavily reduced standalone SKSE port of my own Community Shaders features — cs-footprints, cs-snowblanket, cs-snowcollision, and cs-snowbuildup.
+## In-game settings
 
-Includes code adapted from Community Shaders. See [NOTICE](NOTICE) for credits and third-party licences.
+With [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) installed, Terrain Physics adds its own **Terrain Physics** page to that menu. It works the same with Community Shaders, Open Shaders, Bottled Shaders, other distributions and ENB, because it is not part of any of their menus. Changes are written to `TerrainPhysics.ini` and apply live.
+
+Nymphs Shader also has a Terrain Physics page in its shader menu. Both edit the same file.
+
+You may see a warning about Terrain Physics in the Community Shaders or distribution menus. Please do not ask those teams for support with it.
 
 ## Snow height for animation mods
 
