@@ -79,7 +79,7 @@ namespace
 }
 
 SKSEPluginInfo(
-	.Version = REL::Version{ 1, 4, 0, 0 },
+	.Version = REL::Version{ 1, 4, 7, 0 },
 	.Name = "TerrainPhysics"sv,
 	.Author = "Julio005 (based on work by maglarnet)"sv,
 	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)

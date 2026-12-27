@@ -5,6 +5,8 @@
 
 #include "PCH.h"
 
+#include <MinHook.h>
+
 #include "ActorSnowHeight.h"
 #include "BloodDecals.h"
 #include "BloodRoutingGate.h"
@@ -510,6 +512,125 @@ namespace Hooks
 			return perspective;
 		}
 
+		// Community Shaders 2.1 replays the land passes to bake its terrain virtual texture: its own
+		// targets, no depth buffer. Tessellating those draws leaves black squares on the ground. The
+		// dirty flag covers the first real pass after a bake, where the depth buffer is not bound yet.
+		bool OffscreenBake()
+		{
+			auto* context = globals::d3d::context;
+			auto* shadowState = RE::BSGraphics::RendererShadowState::GetSingleton();
+			if (!context || !shadowState) {
+				return false;
+			}
+
+			const auto& flags = REL::Module::IsVR() ? shadowState->GetVRRuntimeData().stateUpdateFlags : shadowState->GetRuntimeData().stateUpdateFlags;
+			if (flags.all(RE::BSGraphics::ShaderFlags::DIRTY_RENDERTARGET)) {
+				return false;
+			}
+
+			ID3D11RenderTargetView* target{};
+			ID3D11DepthStencilView* depth{};
+			context->OMGetRenderTargets(1, &target, &depth);
+			const bool bake = target && !depth;
+			if (target) { target->Release(); }
+			if (depth) { depth->Release(); }
+
+			if (bake) {
+				static bool reported{};
+				if (!reported) {
+					reported = true;
+					logger::info("Offscreen land pass with no depth buffer (terrain virtual texture bake): left alone");
+				}
+			}
+			return bake;
+		}
+
+		using DrawIndexedFn = void(STDMETHODCALLTYPE*)(ID3D11DeviceContext*, UINT, UINT, INT);
+		// The renderer's context can be a wrapper over the native one, and either table's entry can be
+		// the one that runs, so both functions are detoured; the flag keeps a forwarded call single.
+		DrawIndexedFn g_drawRenderer{};
+		DrawIndexedFn g_drawNative{};
+		thread_local bool g_inDraw{};
+
+		// Our hull shader only accepts patches. The engine applies a dirty topology inside its draw,
+		// after SetupGeometry: Community Shaders 2.1 marks it dirty after baking terrain tiles, and
+		// the triangle list the engine then sets makes D3D drop the whole land draw.
+		void KeepPatchList(ID3D11DeviceContext* context)
+		{
+			if (!Tessellation::Active()) {
+				return;
+			}
+			D3D11_PRIMITIVE_TOPOLOGY topology{};
+			context->IAGetPrimitiveTopology(&topology);
+			if (topology == D3D11_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST) {
+				return;
+			}
+			ID3D11HullShader* hs{};
+			context->HSGetShader(&hs, nullptr, nullptr);
+			if (!hs) {
+				return;
+			}
+			hs->Release();
+			context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST);
+
+			static bool reported{};
+			if (!reported) {
+				reported = true;
+				logger::info("Land draw arrived with a non-patch topology: restored the patch list");
+			}
+		}
+
+		template <DrawIndexedFn* Original>
+		void STDMETHODCALLTYPE DrawIndexedDetour(ID3D11DeviceContext* context, UINT count, UINT start, INT base)
+		{
+			if (!g_inDraw) {
+				KeepPatchList(context);
+			}
+			const bool outer = !g_inDraw;
+			g_inDraw = true;
+			(*Original)(context, count, start, base);
+			if (outer) {
+				g_inDraw = false;
+			}
+		}
+
+		void HookDraw(ID3D11DeviceContext* context, void* detour, DrawIndexedFn* original, const char* which)
+		{
+			void* target = (*reinterpret_cast<void***>(context))[12];  // ID3D11DeviceContext::DrawIndexed
+			const auto made = MH_CreateHook(target, detour, reinterpret_cast<void**>(original));
+			if (made == MH_OK && MH_EnableHook(target) == MH_OK) {
+				logger::info("Patch list guard installed on the {} context", which);
+			} else {
+				// The native context usually shares the renderer's function, which is then already hooked.
+				logger::info("Patch list guard: {} context not hooked separately (status {})", which, static_cast<int>(made));
+			}
+		}
+
+		void InstallPatchListGuard()
+		{
+			auto* context = globals::d3d::context;
+			if (!context || g_drawRenderer) {
+				return;
+			}
+			const auto init = MH_Initialize();
+			if (init != MH_OK && init != MH_ERROR_ALREADY_INITIALIZED) {
+				logger::warn("Patch list guard: MinHook unavailable");
+				return;
+			}
+			HookDraw(context, reinterpret_cast<void*>(&DrawIndexedDetour<&g_drawRenderer>), &g_drawRenderer, "renderer");
+			ID3D11Device* device{};
+			context->GetDevice(&device);
+			ID3D11DeviceContext* native{};
+			if (device) {
+				device->GetImmediateContext(&native);
+				device->Release();
+			}
+			if (native) {
+				HookDraw(native, reinterpret_cast<void*>(&DrawIndexedDetour<&g_drawNative>), &g_drawNative, "native");
+				native->Release();
+			}
+		}
+
 		void LogBounds(RE::BSRenderPass* a_pass)
 		{
 			if (!Settings::logDraws) {
@@ -676,7 +797,7 @@ namespace Hooks
 				const bool bloodCandidate = a_pass && BloodDecals::MayContain(a_pass->geometry);
 				if (!authoredCandidate && !Settings::enableStaticProbe && !BloodRoutingGate::Relevant(false, NearLandscape(a_pass), bloodCandidate)) { return; }
 
-				if (!DrawnFromPlayerCamera()) {
+				if (!DrawnFromPlayerCamera() || OffscreenBake()) {
 					return;
 				}
 
@@ -1067,6 +1188,7 @@ namespace Hooks
 			trampoline.write_call<5>(renderDepthCall, Main_RenderDepth::thunk);
 		Main_Update::func = trampoline.write_call<5>(updateCall, Main_Update::thunk);
 		Clipmap::InstallActorCacheEvents();
+		InstallPatchListGuard();
 		logger::info("Installed Main_Update CPU gathering at {:X}; render consumes prepared stamps", updateCall);
 
 		logger::info("Installed BSLightingShader/BSUtilityShader geometry hooks and the "
